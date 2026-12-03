@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import routes from './routes';
+import db from './models';
 
 // Création et configuration du serveur Express.
 const app = express();
@@ -18,7 +19,16 @@ app.get('/health', (req, res) => {
 // Toutes les routes de l'API commencent par /api.
 app.use('/api', routes);
 
-// Démarre le serveur et affiche le port utilisé.
-app.listen(port, '0.0.0.0', () => {
-  console.log(`Serveur démarré sur le port ${port}`);
-});
+// Crée automatiquement les tables manquantes (pollutions, users) dans PostgreSQL au démarrage
+db.sequelize
+  .sync()
+  .then(() => {
+    console.log('Base de données synchronisée (tables prêtes).');
+    app.listen(port, '0.0.0.0', () => {
+      console.log(`Serveur démarré sur le port ${port}`);
+    });
+  })
+  .catch((error) => {
+    console.error('Erreur lors de la synchronisation de la base de données :', error);
+    process.exit(1);
+  });
