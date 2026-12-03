@@ -6,16 +6,18 @@ import {
   signal,
   computed,
 } from '@angular/core';
-import { Router, RouterOutlet, RouterLink } from '@angular/router';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { Store } from '@ngxs/store';
 import { AuthState } from './store/auth.state';
 import { Logout } from './store/auth.actions';
+import { FavoritesState } from './core/states/favorites/favorites.state';
+import { ToastService } from './services/toast.service';
 
 // Composant racine (shell global) : contient la barre du haut, le fond interactif et le <router-outlet>
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   // Stratégie OnPush : évite de revérifier toute l'application à chaque événement (notamment les mouvements de souris).
@@ -24,8 +26,9 @@ import { Logout } from './store/auth.actions';
 })
 export class App {
   private router = inject(Router);
-  // Injection du Store NGXS pour lire l'état d'authentification et dispatcher Logout
+  // Injection du Store NGXS pour lire l'état d'authentification, le compteur de favoris et dispatcher Logout
   private store = inject(Store);
+  private toastService = inject(ToastService);
   title = 'projet_roulot_lilia';
 
   // Signaux pour la position de la souris (utilisés par les variables CSS du fond laser).
@@ -35,8 +38,10 @@ export class App {
   cursorPxX = signal(-500);
   cursorPxY = signal(-500);
 
-  // Sélecteurs NGXS exposés en signaux : la topbar réagit automatiquement à Login / Logout et au rechargement (F5)
+  // Sélecteurs NGXS exposés en signaux : la topbar réagit automatiquement à Login / Logout, aux favoris et au F5
   readonly isLoggedIn = this.store.selectSignal(AuthState.isAuthenticated);
+  readonly favoritesCount = this.store.selectSignal(FavoritesState.countFavorites);
+  readonly currentToast = this.toastService.currentToast;
   private readonly username = this.store.selectSignal(AuthState.username);
 
   // Signal dérivé (computed) : met en majuscules le nom de l'utilisateur lu depuis le Store NGXS

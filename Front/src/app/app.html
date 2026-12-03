@@ -28,6 +28,33 @@
     </div>
 
     <div class="topbar-right">
+      <!-- Lien Favoris avec badge numérique alimenté en temps réel par @Selector() countFavorites -->
+      <a
+        routerLink="/favoris"
+        routerLinkActive="active-nav"
+        class="hud-icon-btn favorites-nav-btn"
+        title="Consulter mes favoris"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="17"
+          height="17"
+          [attr.fill]="favoritesCount() > 0 ? 'currentColor' : 'none'"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polygon
+            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+          ></polygon>
+        </svg>
+        <span>FAVORIS</span>
+        <span class="fav-badge" [class.has-items]="favoritesCount() > 0">
+          {{ favoritesCount() }}
+        </span>
+      </a>
+
       @if (!isLoggedIn()) {
         <a routerLink="/signup" class="hud-icon-btn login-btn" title="S'inscrire / Se connecter">
           <svg
@@ -87,4 +114,12 @@
   <main class="cyber-viewport">
     <router-outlet></router-outlet>
   </main>
+
+  <!-- Notification toast discrète lors des ajouts / retraits de favoris -->
+  @if (currentToast(); as toast) {
+    <div class="cyber-toast" [class]="'cyber-toast toast-' + toast.variant" role="status">
+      <span class="toast-dot"></span>
+      <span>{{ toast.message }}</span>
+    </div>
+  }
 </div>

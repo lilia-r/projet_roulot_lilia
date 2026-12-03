@@ -18,6 +18,13 @@ export const routes: Routes = [
       import('./components/pollution/pollution').then((m) => m.PollutionComponent),
   },
   {
+    path: 'favoris',
+    // Page dédiée "Mes Favoris" protégée par authGuard et chargée en lazy loading
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./components/favorites/favorites').then((m) => m.FavoritesComponent),
+  },
+  {
     path: 'signup',
     // Lazy loading également pour la page d'inscription : séparée dans son propre fichier JS au build
     loadComponent: () => import('./signup/signup').then((m) => m.SignupComponent),

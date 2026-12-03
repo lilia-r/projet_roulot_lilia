@@ -5,6 +5,7 @@ import { provideStore } from '@ngxs/store';
 import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 import { routes } from './app.routes';
 import { AuthState } from './store/auth.state';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 
 // Configuration globale de l'application Angular (services accessibles partout)
 export const appConfig: ApplicationConfig = {
@@ -16,7 +17,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     // Permet d'injecter HttpClient dans les services pour appeler l'API backend
     provideHttpClient(),
-    // Enregistre le Store NGXS (AuthState) et persiste automatiquement la clé "auth" dans le localStorage (survit à F5)
-    provideStore([AuthState], withNgxsStoragePlugin({ keys: ['auth'] })),
+    // Enregistre les Stores NGXS (AuthState + FavoritesState) et persiste automatiquement
+    // les clés "auth" et "favorites" dans le localStorage (survit à F5 et à la fermeture du navigateur)
+    provideStore([AuthState, FavoritesState], withNgxsStoragePlugin({ keys: ['auth', 'favorites'] })),
   ],
 };

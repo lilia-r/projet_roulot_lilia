@@ -122,6 +122,29 @@
             </div>
 
             <div class="item-actions">
+              <button
+                type="button"
+                class="action-btn fav-btn"
+                [class.is-fav]="isFavorite(item)"
+                (click)="toggleFavorite(item, $event)"
+                [title]="isFavorite(item) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                [attr.aria-label]="isFavorite(item) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  [attr.fill]="isFavorite(item) ? 'currentColor' : 'none'"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                  ></polygon>
+                </svg>
+              </button>
               <button type="button" class="action-btn view-btn" (click)="selectPollution(item)">
                 Voir
               </button>
@@ -152,7 +175,32 @@
       <div class="modal-hero" [ngClass]="getBgClass(selectedPollution)">
         <div class="hero-top">
           <span class="file-code">DOSSIER // #{{ selectedPollution.id || '001' }}</span>
-          <button type="button" class="close-btn" (click)="closeDetail()" title="Fermer">✕</button>
+          <div class="hero-top-actions">
+            <button
+              type="button"
+              class="modal-fav-btn"
+              [class.is-fav]="isFavorite(selectedPollution)"
+              (click)="toggleFavorite(selectedPollution, $event)"
+              [title]="isFavorite(selectedPollution) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                [attr.fill]="isFavorite(selectedPollution) ? 'currentColor' : 'none'"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                ></polygon>
+              </svg>
+              <span>{{ isFavorite(selectedPollution) ? 'FAVORI' : 'ÉPINGLER' }}</span>
+            </button>
+            <button type="button" class="close-btn" (click)="closeDetail()" title="Fermer">✕</button>
+          </div>
         </div>
 
         <div class="hero-bottom">

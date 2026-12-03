@@ -214,6 +214,29 @@
   font-weight: 700;
 }
 
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 27, 36, 0.92);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #facc15;
+    color: #facc15;
+    transform: scale(1.06);
+  }
+
+  &.is-fav {
+    background: rgba(250, 204, 21, 0.18);
+    border-color: #facc15;
+    color: #facc15;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+  }
+}
+
 .view-btn {
   background: #2b3040;
   color: #fff;
@@ -309,6 +332,41 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+
+  .hero-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-fav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    background: rgba(16, 18, 24, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #e2e8f0;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: #facc15;
+      color: #facc15;
+    }
+
+    &.is-fav {
+      background: rgba(250, 204, 21, 0.18);
+      border-color: #facc15;
+      color: #facc15;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+    }
   }
 
   .file-code {
