@@ -39,6 +39,8 @@ export class FavoritesComponent {
   searchKeyword = signal('');
   filterType = signal('');
   selectedPollution = signal<Pollution | null>(null);
+  // Contrôle l'affichage de la modale HUD de confirmation avant de vider tous les favoris
+  showClearConfirm = signal(false);
 
   typesList: string[] = ['Déchets', 'Plastique', 'Air', 'Eau', 'Chimique', 'Industriel'];
 
@@ -92,17 +94,22 @@ export class FavoritesComponent {
     this.toast.show(`« ${item.titre} » retiré des favoris`, 'remove');
   }
 
-  // Purge globale avec confirmation utilisateur avant de dispatcher ClearFavorites
-  clearAllFavorites(): void {
+  // Ouvre la modale HUD de confirmation pour la purge globale (remplace window.confirm)
+  openClearConfirm(): void {
     if (this.countFavorites() === 0) return;
+    this.showClearConfirm.set(true);
+  }
 
-    const confirmed = window.confirm(
-      `Voulez-vous vraiment vider tous vos favoris (${this.countFavorites()}) ?`,
-    );
-    if (!confirmed) return;
+  // Annule la purge globale et ferme la modale de confirmation
+  cancelClearConfirm(): void {
+    this.showClearConfirm.set(false);
+  }
 
+  // Confirme la purge globale et dispatche ClearFavorites
+  confirmClearFavorites(): void {
     this.store.dispatch(new ClearFavorites());
     this.selectedPollution.set(null);
+    this.showClearConfirm.set(false);
     this.toast.show('Tous les favoris ont été vidés', 'info');
   }
 }

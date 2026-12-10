@@ -434,3 +434,90 @@
 .close-footer-btn {
   width: 100%;
 }
+
+/* Modale HUD de confirmation de purge */
+.confirm-modal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: #101218;
+  border: 1px solid rgba(244, 63, 94, 0.65);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.92),
+    0 0 28px rgba(244, 63, 94, 0.2);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% 100%,
+    16px 100%,
+    0 calc(100% - 16px)
+  );
+  overflow: hidden;
+}
+
+.danger-bar {
+  background: linear-gradient(180deg, #ff1e56, #881337);
+}
+
+.confirm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px 14px 26px;
+  border-bottom: 1px solid rgba(244, 63, 94, 0.25);
+  background: rgba(136, 19, 55, 0.16);
+
+  .confirm-tag {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #fda4af;
+  }
+
+  .close-btn {
+    width: 30px;
+    height: 30px;
+    background: rgba(16, 18, 24, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #e2e8f0;
+    cursor: pointer;
+
+    &:hover {
+      background: #be123c;
+      border-color: #ff1e56;
+    }
+  }
+}
+
+.confirm-body {
+  padding: 20px 22px 22px 26px;
+
+  h3 {
+    margin: 0 0 10px 0;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 1.25rem;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  p {
+    margin: 0 0 22px 0;
+    color: #cbd5e1;
+    font-size: 0.96rem;
+    line-height: 1.5;
+
+    strong {
+      color: #facc15;
+    }
+  }
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}

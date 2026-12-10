@@ -15,7 +15,7 @@
       <a routerLink="/pollutions" class="cyber-outline-btn">← RETOUR AU REGISTRE</a>
 
       @if (countFavorites() > 0) {
-        <button type="button" class="cyber-danger-btn" (click)="clearAllFavorites()">
+        <button type="button" class="cyber-danger-btn" (click)="openClearConfirm()">
           VIDER TOUS MES FAVORIS
         </button>
       }
@@ -187,6 +187,55 @@
           <div class="modal-footer">
             <button type="button" class="cyber-btn close-footer-btn" (click)="closeDetail()">
               FERMER LE DOSSIER
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modale HUD de confirmation avant de vider tous les favoris -->
+  @if (showClearConfirm()) {
+    <div class="detail-overlay" (click)="cancelClearConfirm()">
+      <div
+        class="confirm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="clear-confirm-title"
+        appCyberReveal
+        [delay]="0"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-accent-bar danger-bar"></div>
+
+        <div class="confirm-header">
+          <span class="confirm-tag">ALERTE // PURGE FAVORIS</span>
+          <button
+            type="button"
+            class="close-btn"
+            (click)="cancelClearConfirm()"
+            title="Fermer"
+            aria-label="Fermer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="confirm-body">
+          <h3 id="clear-confirm-title">Vider tous vos favoris ?</h3>
+          <p>
+            Vous êtes sur le point de retirer
+            <strong>{{ countFavorites() }}</strong>
+            signalement{{ countFavorites() > 1 ? 's' : '' }} de votre liste de favoris. Cette action
+            ne supprime pas les pollutions du registre principal.
+          </p>
+
+          <div class="confirm-actions">
+            <button type="button" class="cyber-outline-btn" (click)="cancelClearConfirm()">
+              ANNULER
+            </button>
+            <button type="button" class="cyber-danger-btn" (click)="confirmClearFavorites()">
+              CONFIRMER LA PURGE
             </button>
           </div>
         </div>
