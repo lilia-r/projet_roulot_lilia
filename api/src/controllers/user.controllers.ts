@@ -1,5 +1,12 @@
 import { Request, Response } from 'express';
+import { Op } from 'sequelize';
+import { TokenExpiredError } from 'jsonwebtoken';
 import db from '../models';
+import {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyRefreshToken,
+} from '../utils/jwt.utils';
 
 // GET /api/users
 export const getAllUsers = async (req: Request, res: Response) => {
@@ -118,7 +125,17 @@ export const signUp = async (req: Request, res: Response) => {
       password,
     });
 
-    // 5. Renvoie 201 Created au format attendu par SignUpResponse côté Angular (sans le mot de passe)
+    // 5. Génère les JWT et renvoie 201 Created sans exposer le mot de passe
+    const tokenPayload = {
+      id: newUser.id,
+      email: newUser.email,
+      username: newUser.username,
+    };
+    const accessToken = generateAccessToken(tokenPayload);
+    const refreshToken = generateRefreshToken(tokenPayload);
+
+    res.setHeader('Authorization', `Bearer ${accessToken}`);
+
     return res.status(201).json({
       message: 'Inscription réussie.',
       user: {
@@ -126,8 +143,115 @@ export const signUp = async (req: Request, res: Response) => {
         name: newUser.username,
         email: newUser.email,
       },
+      accessToken,
+      refreshToken,
     });
   } catch (error) {
     return res.status(500).json({ message: "Erreur lors de l'inscription.", error });
+  }
+};
+
+// POST /api/utilisateur/login : vérifie les identifiants, signe un JWT d'accès (+ refresh)
+// et place le token dans le header Authorization: Bearer <token> sans jamais renvoyer le mot de passe
+export const login = async (req: Request, res: Response) => {
+  try {
+    // Accepte les formats courants : { email, password } ou { login, pass } ou { username, password }
+    const rawIdentifier = req.body.email ?? req.body.login ?? req.body.username;
+    const rawPassword = req.body.password ?? req.body.pass;
+
+    if (
+      typeof rawIdentifier !== 'string' ||
+      !rawIdentifier.trim() ||
+      typeof rawPassword !== 'string' ||
+      !rawPassword.trim()
+    ) {
+      return res.status(400).json({
+        message: 'Identifiant (email/login) et mot de passe requis.',
+      });
+    }
+
+    const identifier = rawIdentifier.trim();
+    const user = await db.users.findOne({
+      where: {
+        [Op.or]: [{ email: identifier.toLowerCase() }, { username: identifier }],
+      },
+    });
+
+    if (!user || user.password !== rawPassword) {
+      return res.status(401).json({
+        message: 'Identifiants invalides.',
+      });
+    }
+
+    const tokenPayload = {
+      id: user.id,
+      email: user.email,
+      username: user.username,
+    };
+
+    const accessToken = generateAccessToken(tokenPayload);
+    const refreshToken = generateRefreshToken(tokenPayload);
+
+    // Envoie le JWT dans le header Authorization au format Bearer (Cas 1 Postman)
+    res.setHeader('Authorization', `Bearer ${accessToken}`);
+
+    // Réponse JSON propre sans aucun champ password / pass
+    return res.status(200).json({
+      message: 'Connexion réussie.',
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+      },
+      accessToken,
+      refreshToken,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Erreur lors de la connexion.', error });
+  }
+};
+
+// POST /api/utilisateur/refresh : renouvelle un JWT d'accès à partir d'un refreshToken valide
+export const refreshAccessToken = (req: Request, res: Response) => {
+  const authHeader = req.headers.authorization;
+  const headerToken =
+    authHeader && authHeader.startsWith('Bearer ')
+      ? authHeader.slice('Bearer '.length).trim()
+      : undefined;
+
+  const refreshToken =
+    typeof req.body?.refreshToken === 'string' && req.body.refreshToken.trim()
+      ? req.body.refreshToken.trim()
+      : headerToken;
+
+  if (!refreshToken) {
+    return res.status(401).json({
+      message: 'Refresh token manquant.',
+    });
+  }
+
+  try {
+    const decoded = verifyRefreshToken(refreshToken);
+    const newAccessToken = generateAccessToken({
+      id: decoded.id,
+      email: decoded.email,
+      username: decoded.username,
+    });
+
+    res.setHeader('Authorization', `Bearer ${newAccessToken}`);
+
+    return res.status(200).json({
+      message: "Token d'accès rafraîchi.",
+      accessToken: newAccessToken,
+    });
+  } catch (error) {
+    if (error instanceof TokenExpiredError) {
+      return res.status(401).json({
+        message: 'Refresh token expiré. Veuillez vous reconnecter.',
+      });
+    }
+    return res.status(401).json({
+      message: 'Refresh token invalide.',
+    });
   }
 };

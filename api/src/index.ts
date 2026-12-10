@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import routes from './routes';
@@ -7,8 +8,12 @@ import db from './models';
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 
-// Autorise les appels du navigateur et lit les données JSON des requêtes.
-app.use(cors());
+// Autorise les appels du navigateur, expose le header Authorization (JWT Bearer) et lit le JSON.
+app.use(
+  cors({
+    exposedHeaders: ['Authorization'],
+  }),
+);
 app.use(express.json());
 
 // Route demandée par Render pour valider le démarrage
