@@ -1,0 +1,196 @@
+<div class="favorites-wrapper">
+  <!-- En-tête de la page Mes Favoris -->
+  <header class="favorites-header" appCyberReveal [delay]="0">
+    <div class="header-titles">
+      <h1>MES FAVORIS</h1>
+      <p class="subtitle">
+        {{ countFavorites() }} signalement{{ countFavorites() > 1 ? 's' : '' }} épinglé{{
+          countFavorites() > 1 ? 's' : ''
+        }}
+        (persistant dans le navigateur)
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/pollutions" class="cyber-outline-btn">← RETOUR AU REGISTRE</a>
+
+      @if (countFavorites() > 0) {
+        <button type="button" class="cyber-danger-btn" (click)="clearAllFavorites()">
+          VIDER TOUS MES FAVORIS
+        </button>
+      }
+    </div>
+  </header>
+
+  <section class="card favorites-card" appCyberReveal [delay]="0.08">
+    <div class="accent-border"></div>
+
+    <!-- Barre de filtre lorsque des favoris existent -->
+    @if (countFavorites() > 0) {
+      <div class="filters-bar">
+        <input
+          type="text"
+          [ngModel]="searchKeyword()"
+          (ngModelChange)="searchKeyword.set($event)"
+          placeholder="Filtrer mes favoris par titre ou lieu..."
+        />
+        <select [ngModel]="filterType()" (ngModelChange)="filterType.set($event)">
+          <option value="">Tous les types</option>
+          @for (t of typesList; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <!-- État vide global ou liste des favoris -->
+    @if (countFavorites() === 0) {
+      <div class="empty-favorites">
+        <div class="empty-star">☆</div>
+        <h2>Aucun favori enregistré</h2>
+        <p>
+          Épinglez des signalements depuis le registre des pollutions pour les retrouver ici à tout
+          moment.
+        </p>
+        <a routerLink="/pollutions" class="cyber-btn">EXPLORER LES POLLUTIONS</a>
+      </div>
+    } @else {
+      <div class="items-list favorites-grid">
+        @for (item of filteredFavorites(); track item.id ?? $index) {
+          <div
+            class="item-row"
+            appCyberReveal
+            [delay]="$index * 0.04"
+            [appHighlightPollution]="item.level ?? 15"
+            (click)="selectPollution(item)"
+            [ngClass]="getBgClass(item)"
+          >
+            <div class="item-info">
+              <span class="badge">{{ item.type }} • {{ item.level ?? 15 | pollutionLevel }}</span>
+              <div class="item-title">{{ item.titre }}</div>
+              <div class="item-meta">{{ item.lieu }} — {{ item.dateObservation }}</div>
+            </div>
+
+            <div class="item-actions">
+              <button
+                type="button"
+                class="action-btn fav-btn is-fav"
+                (click)="removeFavorite(item, $event)"
+                title="Retirer des favoris"
+                aria-label="Retirer des favoris"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="currentColor"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                  ></polygon>
+                </svg>
+              </button>
+              <button type="button" class="action-btn view-btn" (click)="selectPollution(item)">
+                Voir
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty-state">Aucun favori ne correspond à votre recherche.</div>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Fenêtre de détails d'un favori -->
+  @if (selectedPollution(); as detail) {
+    <div class="detail-overlay" (click)="closeDetail()">
+      <div class="detail-modal" appCyberReveal [delay]="0" (click)="$event.stopPropagation()">
+        <div class="modal-accent-bar"></div>
+
+        <div class="modal-hero" [ngClass]="getBgClass(detail)">
+          <div class="hero-top">
+            <span class="file-code">DOSSIER FAVORI // #{{ detail.id || '001' }}</span>
+            <div class="hero-top-actions">
+              <button
+                type="button"
+                class="modal-fav-btn is-fav"
+                (click)="removeFavorite(detail, $event)"
+                title="Retirer des favoris"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                  ></polygon>
+                </svg>
+                <span>RETIRER</span>
+              </button>
+              <button type="button" class="close-btn" (click)="closeDetail()" title="Fermer">✕</button>
+            </div>
+          </div>
+
+          <div class="hero-bottom">
+            <span class="badge">{{ detail.type }} • {{ detail.level ?? 15 | pollutionLevel }}</span>
+            <h3>{{ detail.titre }}</h3>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <div class="danger-meter">
+            <div class="meter-header">
+              <span class="meter-label">INDICE DE DANGEROSITÉ</span>
+              <span class="meter-value">
+                {{ detail.level ?? 15 }} / 100+ —
+                <strong>{{ detail.level ?? 15 | pollutionLevel }}</strong>
+              </span>
+            </div>
+            <div class="meter-track">
+              <div
+                class="meter-fill"
+                [style.width.%]="(detail.level ?? 15) > 100 ? 100 : (detail.level ?? 15)"
+              ></div>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="telemetry-cell">
+              <span class="cell-label">LOCALISATION</span>
+              <span class="cell-value">{{ detail.lieu }}</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="cell-label">DATE DU RELEVÉ</span>
+              <span class="cell-value">{{ detail.dateObservation }}</span>
+            </div>
+          </div>
+
+          <div class="report-section">
+            <span class="cell-label">RAPPORT D'ANALYSE TERRAIN</span>
+            <div class="detail-description">
+              {{
+                detail.description ||
+                  'Aucune observation complémentaire enregistrée pour ce relevé.'
+              }}
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="cyber-btn close-footer-btn" (click)="closeDetail()">
+              FERMER LE DOSSIER
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
